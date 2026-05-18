@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九州耀晟 · 正一派玄学文化传承</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 墨韵主题 · 中国水墨风 ============ */
+    --ink:#060608;
+    --ink-rgb:6,6,8;
+    --paper:#d4cec5;
+    --paper-rgb:212,206,197;
+    --paper-tint:#c8c1b7;
+    --ink-tint:#121110;
+
+    /* ============ 字体 ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC","ZCOOL XiaoWei",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+    --accent-gold:#b8a88a;
+    --accent-red:#8b3a3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+  body.low-power canvas.bg{display:none!important}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============ */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  /* ============ Rowline ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.12);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* Gold accent for dark slides */
+  .gold{color:var(--accent-gold)}
+  .slide.dark .gold-hi::after{background:rgba(184,168,138,.18)}
+
+  /* ============ Icons ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片占位 ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+
+  /* ============ 图片实填框 ============ */
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+  body.low-power #hint{opacity:.72;color:var(--paper);mix-blend-mode:normal}
+  body.light-bg.low-power #hint{color:var(--ink)}
+
+  /* ============ Layouts API ============ */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{
+    font-family:var(--serif-zh);
+    font-weight:900;
+    font-size:10vw;
+    line-height:.96;
+    letter-spacing:-.02em;
+  }
+  .h-xl{
+    font-family:var(--serif-zh);
+    font-weight:700;
+    font-size:6.2vw;
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .h-sub{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:3.1vw;
+    line-height:1.25;
+    letter-spacing:0;
+    opacity:.7;
+  }
+  .h-md{
+    font-family:var(--serif-zh);
+    font-weight:600;
+    font-size:2.3vw;
+    line-height:1.3;
+  }
+
+  .lead{
+    font-family:var(--serif-zh);
+    font-weight:400;
+    font-size:1.75vw;
+    line-height:1.5;
+    opacity:.86;
+  }
+
+  .meta-row{
+    display:flex;
+    gap:1.2em;
+    align-items:baseline;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:max(12px,.92vw);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- stat-card ---------- */
+  .stat-card{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    align-items:flex-start;
+    padding-top:1.6vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.3);
+  }
+  .stat-card .stat-label{
+    font-family:var(--mono);
+    font-size:max(10px,.78vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.55;
+  }
+  .stat-card .stat-nb{
+    font-family:var(--serif-en);
+    font-weight:800;
+    font-size:5.8vw;
+    line-height:.9;
+    letter-spacing:-.03em;
+    font-feature-settings:"tnum";
+    margin-top:.4vh;
+  }
+  .stat-card .stat-nb .stat-unit{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:.38em;
+    letter-spacing:0;
+    opacity:.72;
+    margin-left:.14em;
+  }
+  .stat-card .stat-note{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(13px,1.05vw);
+    line-height:1.5;
+    opacity:.72;
+    margin-top:.6vh;
+  }
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  /* ---------- pipeline ---------- */
+  .pipeline-section{
+    margin-top:4.4vh;
+    padding-top:2.8vh;
+    border-top:1px dashed rgba(127,127,127,.32);
+  }
+  .pipeline-section:first-of-type{
+    border-top:0;
+    padding-top:0;
+    margin-top:3vh;
+  }
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:max(11px,.85vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.62;
+    margin-bottom:2.2vh;
+  }
+  .pipeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1.2vw;
+  }
+  .step{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    padding-top:1.4vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.35);
+  }
+  .step-nb{
+    font-family:var(--serif-en);
+    font-style:italic;
+    font-weight:500;
+    font-size:1.15vw;
+    opacity:.45;
+  }
+  .step-title{
+    font-family:var(--sans-zh);
+    font-weight:700;
+    font-size:1.55vw;
+    letter-spacing:.01em;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(12px,.95vw);
+    line-height:1.45;
+    opacity:.72;
+  }
+
+  /* ---------- 网格 ---------- */
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:minmax(0,1fr);
+    gap:2.4vh 2vw;
+  }
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{
+    display:block;
+    margin-top:.8vh;
+    font-family:var(--mono);
+    font-size:max(10px,.8vw);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+  .callout-src{
+    display:block;
+    margin-top:1.6vh;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ============ 动效系统 ============ */
+  [data-anim]{opacity:1}
+  body.motion-ready [data-anim]{opacity:0}
+  body.motion-ready [data-anim="left"]{transform:translateX(-24px)}
+  body.motion-ready [data-anim="right"]{transform:translateX(24px)}
+  body.motion-ready [data-anim="line"]{opacity:0;transform:translateY(10px)}
+  body.motion-ready [data-animate="pipeline"] [data-anim]{opacity:.15}
+  body.low-power #deck{transition:none!important}
+  body.low-power *,
+  body.low-power *::before,
+  body.low-power *::after{animation:none!important;transition:none!important}
+  body.low-power.motion-ready [data-anim],
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<script>
+  (function(){
+    const KEY = 'guizang-ppt-low-power';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stored = localStorage.getItem(KEY);
+    window.__lowPowerMode = stored === '1' || (stored === null && reduced);
+    function updateHint(){
+      const hint = document.getElementById('hint');
+      if(hint) hint.textContent = `← → 翻页 · B ${window.__lowPowerMode ? '动态' : '静态'} · ESC 索引`;
+    }
+    window.__setLowPowerMode = function(on, opts={}){
+      window.__lowPowerMode = !!on;
+      document.body.classList.toggle('low-power', window.__lowPowerMode);
+      if(opts.persist !== false) localStorage.setItem(KEY, window.__lowPowerMode ? '1' : '0');
+      if(window.__lowPowerMode && document.getAnimations){
+        document.getAnimations().forEach(a=>a.cancel());
+      }
+      updateHint();
+      dispatchEvent(new CustomEvent('ppt-low-power-change', {detail:{on:window.__lowPowerMode}}));
+      if(window.__playSlide) window.__playSlide(window.__currentSlideIndex || 0);
+    };
+    document.body.classList.toggle('low-power', window.__lowPowerMode);
+    addEventListener('DOMContentLoaded', updateHint, {once:true});
+  })();
+</script>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · B 静态 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ================================================================
+     SLIDE 01 · 封面
+     ================================================================ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>正一派 · 玄学文化</div>
+    <div>01 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>九州耀晟</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>
+      <span style="display:block">九州</span>
+      <span style="display:block; font-size:.7em; opacity:.82; margin-top:.4vh">耀 晟</span>
+    </h1>
+    <h2 class="h-sub" data-anim>正一派玄学文化传承</h2>
+    <p class="lead" style="max-width:55vw" data-anim>
+      道法自然，天人合一。<br>以千年道门正统，济世度人。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>道 · 法 · 术 · 器</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>九州耀晟 · 正一派玄学文化传承</div>
+    <div>— 道 —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 02 · 关于我们
+     ================================================================ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>关于 · 九州耀晟</div>
+    <div>02 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:6vh">
+    <div class="kicker" data-anim>传承 · 正统</div>
+    <h2 class="h-xl" style="white-space:nowrap; font-size:7vw" data-anim>关于九州耀晟</h2>
+    <div class="grid-2-6-6" style="margin-top:8vh">
+      <div style="display:flex; flex-direction:column; gap:3vh">
+        <p class="body-serif" data-anim>
+          九州耀晟，根植于正一派千年道法传承，以正统玄学智慧服务当代众生。
+        </p>
+        <p class="body-zh" data-anim>
+          我们承袭正一派法脉，涵盖法事科仪、符箓法器、命理咨询、风水堪舆、法箓传授等全方位玄学服务。每一道符、每一场科仪，皆依古法而行，以道门正统之力，为善信排忧解难。
+        </p>
+        <div class="callout" data-anim>
+          <div class="q-big">"道，可道也，非恒道也。名，可名也，非恒名也。"</div>
+          <div class="callout-src">— 道德经 · 第一章</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:3vh; padding-left:2vw">
+        <div class="pillar" data-anim>
+          <div class="t">正一派传承</div>
+          <div class="d">道教两大派系之一，以符箓斋醮为行道之本，历史悠久，法脉正统。</div>
+        </div>
+        <div class="pillar" data-anim>
+          <div class="t">道法自然</div>
+          <div class="d">以天地之道为本，顺应阴阳五行，为善信调和气场、趋吉避凶。</div>
+        </div>
+        <div class="pillar" data-anim>
+          <div class="t">济世度人</div>
+          <div class="d">道门以慈悲为怀。每一场法事、每一道符箓，皆是度人之心的外化。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>关于九州耀晟 · 正一派传承</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 03 · 玄学服务总览 章节幕封
+     ================================================================ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>第一幕 · 玄学服务</div>
+    <div>03 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Overview · 服务总览</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>玄学服务</h1>
+    <p class="lead" style="max-width:55vw" data-anim>
+      道法万千，应缘而授。<br>从科仪法事到符箓法器，从命理推演到风水堪舆，以千年传承之力服务于您的每一个需求。
+    </p>
+  </div>
+  <div class="foot">
+    <div>服务总览 · 九州耀晟</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 04 · 服务分类 Grid
+     ================================================================ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>服务分类 · Categories</div>
+    <div>04 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>六大服务板块</div>
+    <h2 class="h-xl" data-anim>玄学服务体系</h2>
+    <div class="grid-6" style="margin-top:6vh">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Rituals</div>
+        <div class="stat-nb" style="font-size:3.8vw">法事<span class="stat-unit">科仪</span></div>
+        <div class="stat-note">祈福消灾 · 超度解怨 · 祭车平安</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Talismans</div>
+        <div class="stat-nb" style="font-size:3.8vw">符箓<span class="stat-unit">法器</span></div>
+        <div class="stat-note">招财辟邪 · 开光护身 · 代烧祭祀</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Divination</div>
+        <div class="stat-nb" style="font-size:3.8vw">命理<span class="stat-unit">咨询</span></div>
+        <div class="stat-note">算卦看事 · 人生剧本 · 运程推演</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Feng Shui</div>
+        <div class="stat-nb" style="font-size:3.8vw">风水<span class="stat-unit">堪舆</span></div>
+        <div class="stat-note">居家风水 · 阴宅阳宅 · 全程陪跑</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Ordination</div>
+        <div class="stat-nb" style="font-size:3.8vw">法箓<span class="stat-unit">传授</span></div>
+        <div class="stat-note">三五都功 · 正一盟威 · 上清大洞</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Others</div>
+        <div class="stat-nb" style="font-size:3.8vw">其他<span class="stat-unit">服务</span></div>
+        <div class="stat-note">补财库 · 送婴灵 · 土地科仪</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>六大板块 · 全方位玄学服务</div>
+    <div>04 / 13</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 05 · 法事科仪 章节幕封
+     ================================================================ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第一板块 · 法事科仪</div>
+    <div>05 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Rituals · 法事科仪</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>法事科仪</h1>
+    <p class="lead" style="max-width:55vw" data-anim>
+      依科演教，以法度人。每一场科仪皆依正一古法，为善信祈福禳灾、超度亡灵、化解冤结。
+    </p>
+  </div>
+  <div class="foot">
+    <div>第一板块 · 法事科仪</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 06 · 法事科仪 详情
+     ================================================================ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>法事科仪 · 服务详情</div>
+    <div>06 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>科仪法事 · 五项核心服务</div>
+    <h2 class="h-xl" style="margin-bottom:5vh" data-anim>法事科仪</h2>
+    <div class="rowline" data-anim>
+      <div class="k">祭车神</div>
+      <div class="v">防止车祸、行车平安，以道法护佑车主人车安康</div>
+      <div class="m">¥2,800 · 保一年</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">祈福科仪</div>
+      <div class="v">招财、拜忏、太岁、顺兴，依时节启建道场诵经祈福</div>
+      <div class="m">¥2,800 / 次</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">超度</div>
+      <div class="v">宠物及先人超度法事，以道力拔度亡灵早得超升</div>
+      <div class="m">¥3,600 / 次</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">化解冤亲债主</div>
+      <div class="v">化解宿世冤结、解怨释结，消除业障，转运开新</div>
+      <div class="m">¥3,600 / 次</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">还阴债 · 授生债</div>
+      <div class="v">偿还累世阴债，填补先天福报亏空，全包一站式法事</div>
+      <div class="m">¥3,500 全包</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>法事科仪 · 五项核心服务</div>
+    <div>06 / 13</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 07 · 符箓法器 章节幕封
+     ================================================================ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>第二板块 · 符箓法器</div>
+    <div>07 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Talismans · 符箓法器</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>符箓法器</h1>
+    <p class="lead" style="max-width:55vw" data-anim>
+      符者，上天之合契也。以朱砂墨书、敕令开光，引天地正气入符，护佑善信身心安泰。
+    </p>
+  </div>
+  <div class="foot">
+    <div>第二板块 · 符箓法器</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 08 · 符箓法器 详情
+     ================================================================ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>符箓法器 · 服务详情</div>
+    <div>08 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>符箓 · 开光 · 祭祀</div>
+    <h2 class="h-xl" style="margin-bottom:5vh" data-anim>符箓法器服务</h2>
+    <div class="grid-4" style="margin-top:3vh">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Talisman Set</div>
+        <div class="stat-nb" style="font-size:4.2vw">480<span class="stat-unit">元/套</span></div>
+        <div class="stat-note">招财 · 防小人 · 健康 · 招桃花 · 辟邪 · 消灾百解</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Consecration</div>
+        <div class="stat-nb" style="font-size:4.2vw">300<span class="stat-unit">元/次</span></div>
+        <div class="stat-note">护身符开光 · 法器开光 · 以道法注入灵力</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Wealth Vessel</div>
+        <div class="stat-nb" style="font-size:4.2vw">300<span class="stat-unit">元</span></div>
+        <div class="stat-note">招财米斗 · 聚财旺运 · 安镇家宅财位</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Proxy Burning</div>
+        <div class="stat-nb" style="font-size:4.2vw">380<span class="stat-unit">元/份</span></div>
+        <div class="stat-note">亲人节日代烧纸钱 · 遥寄哀思 · 阴阳两利</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      <div class="q-big">"符者，阴阳之契合也。唯天下至诚，为能尽其性。"</div>
+      <div class="callout-src">— 道门符箓正统</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>符箓法器 · 四大核心品类</div>
+    <div>08 / 13</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 09 · 命理咨询与风水 章节幕封
+     ================================================================ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第三板块 · 命理与风水</div>
+    <div>09 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Divination & Feng Shui</div>
+    <h1 class="h-hero" style="font-size:7vw" data-anim>命理 · 风水</h1>
+    <p class="lead" style="max-width:55vw" data-anim>
+      知命方能改运。以卦象洞察天机，以风水调和阴阳，助您在人生的每一个路口找到方向。
+    </p>
+  </div>
+  <div class="foot">
+    <div>第三板块 · 命理咨询与风水</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 10 · 命理咨询 详情
+     ================================================================ -->
+<section class="slide light">
+  <div class="chrome">
+    <div>命理咨询 · 服务详情</div>
+    <div>10 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>算卦 · 剧本 · 风水</div>
+    <h2 class="h-xl" style="margin-bottom:5vh" data-anim>命理咨询与风水</h2>
+    <div class="rowline" data-anim>
+      <div class="k">算卦</div>
+      <div class="v">看事及破解，以卦象洞察当下事理，指点迷津</div>
+      <div class="m">¥300 / 次</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">人生剧本</div>
+      <div class="v">纵观一生运势起伏，揭示命运脉络，知己知命方能从容前行</div>
+      <div class="m">¥1,000</div>
+    </div>
+    <div class="rowline" data-anim>
+      <div class="k">风水堪舆</div>
+      <div class="v">居家风水、阴宅阳宅，全程陪跑勘察，以天地气场助运旺财</div>
+      <div class="m">价格待定</div>
+    </div>
+    <div class="callout" style="margin-top:5vh" data-anim>
+      <div class="q-big">"一命二运三风水，四积阴德五读书。知其先后，则近道矣。"</div>
+      <div class="callout-src">— 中国传统命运观</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>命理咨询 · 三大核心服务</div>
+    <div>10 / 13</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 11 · 法箓品级 章节幕封
+     ================================================================ -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>第四板块 · 法箓品级</div>
+    <div>11 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Ordination · 法箓品级</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>法箓品级</h1>
+    <p class="lead" style="max-width:55vw" data-anim>
+      箓者，道门之信凭。正一派法箓分三阶，各有职守。更有文昌、真武、伏魔、天医、财神诸箓，应不同法缘。
+    </p>
+  </div>
+  <div class="foot">
+    <div>第四板块 · 法箓品级</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 12 · 法箓品级 详情
+     ================================================================ -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>法箓品级 · 三阶五箓</div>
+    <div>12 / 13</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>正一派主流法箓</div>
+    <h2 class="h-xl" style="margin-bottom:3vh" data-anim>三阶法箓</h2>
+    <div class="grid-3" style="margin-top:2vh">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">初阶 · Entry</div>
+        <div class="stat-nb" style="font-size:4vw">三五都功箓<span class="stat-unit" style="display:block;margin-top:.6vh;font-size:.32em">¥3,500</span></div>
+        <div class="stat-note">刚入道、出家受箓，可做日常法事、祈福、安神、简单科仪</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">中阶 · Advanced</div>
+        <div class="stat-nb" style="font-size:3.6vw">正一盟威箓<span class="stat-unit" style="display:block;margin-top:.6vh;font-size:.32em">¥5,000</span></div>
+        <div class="stat-note">正一派主流法箓，可主持斋醮、上表、超度、开光、风水科仪</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">高阶 · Master</div>
+        <div class="stat-nb" style="font-size:3.6vw">上清大洞经箓<span class="stat-unit" style="display:block;margin-top:.6vh;font-size:.32em">¥10,000</span></div>
+        <div class="stat-note">高阶法师、高功，可做大型水陆、炼度、授箓、传度法事</div>
+      </div>
+    </div>
+    <div style="margin-top:2vh; font-family:var(--serif-zh); font-weight:700; font-size:1.8vw; opacity:.7" data-anim>特色法箓 · 各 ¥2,500 / ¥3,500</div>
+    <div class="grid-3" style="margin-top:1vh; gap:2vw">
+      <div class="pillar" style="gap:1vh" data-anim>
+        <div class="t" style="font-size:1.6vw">文昌箓</div>
+        <div class="d" style="font-size:max(12px,.95vw)">旺学业功名 · 文职事业 · 开智慧</div>
+      </div>
+      <div class="pillar" style="gap:1vh" data-anim>
+        <div class="t" style="font-size:1.6vw">真武箓</div>
+        <div class="d" style="font-size:max(12px,.95vw)">保命护身 · 挡灾稳宅 · 防水火小人</div>
+      </div>
+      <div class="pillar" style="gap:1vh" data-anim>
+        <div class="t" style="font-size:1.6vw">北帝伏魔箓</div>
+        <div class="d" style="font-size:max(12px,.95vw)">斩邪斗法 · 治厉鬼 · 破降头</div>
+      </div>
+      <div class="pillar" style="gap:1vh" data-anim>
+        <div class="t" style="font-size:1.6vw">天医箓</div>
+        <div class="d" style="font-size:max(12px,.95vw)">治病疗愈 · 安神延寿 · 护医者</div>
+      </div>
+      <div class="pillar" style="gap:1vh" data-anim>
+        <div class="t" style="font-size:1.6vw">武财神箓</div>
+        <div class="d" style="font-size:max(12px,.95vw)">招财进宝 · 大旺财源 · 旺偏财生意</div>
+      </div>
+      <div class="pillar" style="gap:1vh; opacity:.65" data-anim>
+        <div class="t" style="font-size:1.4vw">补财库</div>
+        <div class="d" style="font-size:max(12px,.95vw)">¥600/份 · 法事 + 元宝 · 可叠加</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>法箓品级 · 三阶五箓 + 补财库 · 送婴灵 ¥1,500 · 土地科 ¥600</div>
+    <div>12 / 13</div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 13 · 联系我们 收尾
+     ================================================================ -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>终章 · 联系我们</div>
+    <div>13 / 13</div>
+  </div>
+  <div class="frame" style="display:grid; gap:8vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Contact · 联系我们</div>
+    <h1 class="h-hero" style="font-size:6.5vw; line-height:1.2">
+      <span data-anim style="display:block">道不远人</span>
+      <span data-anim style="display:block; margin-top:1vh">人自远道</span>
+    </h1>
+    <p class="lead" style="max-width:50vw" data-anim>
+      九州耀晟，以千年道法为舟，渡有缘之人。
+    </p>
+    <div class="meta-row" style="margin-top:2vh" data-anim>
+      <span>九州耀晟 · 正一派玄学文化传承</span>
+    </div>
+    <div style="margin-top:4vh; font-family:var(--serif-zh); font-size:2vw; opacity:.7" data-anim>
+      道 · 法 · 自 · 然
+    </div>
+  </div>
+  <div class="foot">
+    <div>九州耀晟 · 感谢阅览</div>
+    <div>— 终 —</div>
+  </div>
+</section>
+
+</div><!-- /#deck -->
+
+<div id="nav"></div>
+
+<script>
+/* =============== WebGL 双背景 · 墨韵水墨风 ===============
+   深色页：墨韵流动 — FBM 域扭曲 + 暖黑单色，模拟水墨在宣纸上晕染
+   浅色页：纸纹微动 — 极淡暖灰 FBM 流动，模拟手工纸纹理
+*/
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<6;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.8;
+  p.x*=u_resolution.x/u_resolution.y;
+
+  // Slow organic drift — ink spreading in water
+  float t=u_time*0.025;
+  vec2 q=vec2(
+    fbm(p+vec2(t*0.15,t*0.12)),
+    fbm(p+vec2(5.2-t*0.08,1.3+t*0.18))
+  );
+  vec2 r=vec2(
+    fbm(p+q*1.6+vec2(t*0.08,2.0-t*0.05)),
+    fbm(p+q*1.6+vec2(8.3,-t*0.06))
+  );
+  float f=fbm(p+r*2.0);
+
+  // Warm ink palette — deep blacks with subtle warmth
+  vec3 inkBlack=vec3(0.020,0.018,0.024);
+  vec3 inkDeep=vec3(0.047,0.043,0.049);
+  vec3 inkWarm=vec3(0.078,0.071,0.065);
+  vec3 inkHighlight=vec3(0.110,0.098,0.088);
+
+  float mist=pow(f,1.4);
+  vec3 col=mix(inkBlack,inkHighlight,mist*0.45);
+  col=mix(col,inkDeep,smoothstep(0.28,0.72,f)*0.35);
+
+  // Ultra-subtle warmth variation
+  float warmth=smoothstep(0.50,0.88,f)*0.06;
+  col+=warmth*vec3(0.06,0.04,0.01);
+
+  // Edge vignette
+  float vignette=1.0-length(uv-0.5)*0.35;
+  col*=vignette;
+
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.2;
+  p.x*=u_resolution.x/u_resolution.y;
+
+  float t=u_time*0.02;
+  vec2 q=vec2(
+    fbm(p*1.6+vec2(t*0.08,t*0.06)),
+    fbm(p*1.6+vec2(4.8+t*0.05,1.8-t*0.07))
+  );
+  float f=fbm(p*2.0+q*1.3);
+
+  // Warm paper tones
+  vec3 paperBase=vec3(0.831,0.808,0.773);
+  vec3 paperWarm=vec3(0.855,0.835,0.800);
+  vec3 paperShadow=vec3(0.788,0.765,0.733);
+
+  vec3 col=mix(paperShadow,paperWarm,f);
+  col=mix(col,paperBase,smoothstep(0.40,0.85,f)*0.3);
+
+  // Very subtle warm highlight
+  col+=vec3(0.02,0.015,0.005)*smoothstep(0.60,0.92,f)*0.15;
+
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+let drawDark=null, drawLight=null, glRAF=0, glT0=Date.now();
+function startGL(){
+  if(window.__lowPowerMode || glRAF) return;
+  if(!drawDark) drawDark=bootGL('bg-dark',FS_DARK);
+  if(!drawLight) drawLight=bootGL('bg-light',FS_LIGHT);
+  glT0=Date.now();
+  function loop(){
+    if(window.__lowPowerMode){glRAF=0;return;}
+    const t=(Date.now()-glT0)/1000;
+    drawDark(t);drawLight(t);
+    glRAF=requestAnimationFrame(loop);
+  }
+  glRAF=requestAnimationFrame(loop);
+}
+function stopGL(){
+  if(glRAF) cancelAnimationFrame(glRAF);
+  glRAF=0;
+}
+startGL();
+addEventListener('ppt-low-power-change', e=>{e.detail.on ? stopGL() : startGL();});
+
+// =============== 导航 ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  window.__currentSlideIndex = idx;
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(e.key && e.key.toLowerCase()==='b' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    window.__setLowPowerMode(!window.__lowPowerMode);
+    return;
+  }
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<!-- ============ Motion One 动效引擎 ============ -->
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations');
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function revealStatic(slide){
+    resetAnims(slide);
+    document.getAnimations?.().forEach(a=>a.cancel());
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='1';
+      el.style.transform='none';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(window.__lowPowerMode){
+      revealStatic(slide);
+      return;
+    }
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    // default: cascade
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    if(window.__lowPowerMode) return false;
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>
